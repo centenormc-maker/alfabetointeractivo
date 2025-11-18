@@ -1,23 +1,131 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Alfabeto Interactivo</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-<script type="importmap">
-{
-  "imports": {
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/"
-  }
-}
-</script>
+    <!-- React Libraries -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel Standalone for JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 <body class="bg-gray-100">
     <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
+
+    <script type="text/babel">
+        // --- LetterBox Component ---
+        const LetterBox = ({ letter, onClick }) => {
+          return (
+            <div
+              onClick={() => onClick(letter)}
+              className="flex items-center justify-center bg-white/80 backdrop-blur-sm rounded-xl shadow-lg aspect-square cursor-pointer select-none transition-all duration-200 ease-in-out hover:shadow-2xl hover:scale-110 hover:bg-white active:scale-100 active:bg-indigo-100 border border-gray-200"
+              role="button"
+              aria-label={`Letra ${letter}`}
+            >
+              <span className="text-4xl sm:text-5xl md:text-6xl font-bold text-indigo-800">
+                {letter}
+              </span>
+            </div>
+          );
+        };
+
+        // --- Main App Component ---
+        const App = () => {
+          const spanishAlphabet = [
+            'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
+            'N', 'Ñ', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'
+          ];
+
+          const letterPronunciations = {
+            'A': 'a',
+            'B': 've',
+            'C': 'cee',
+            'D': 'de',
+            'E': 'e',
+            'F': 'efe',
+            'G': 'ge',
+            'H': 'hache',
+            'I': 'i',
+            'J': 'jota',
+            'K': 'ka',
+            'L': 'ele',
+            'M': 'eme',
+            'N': 'ene',
+            'Ñ': 'eñe',
+            'O': 'o',
+            'P': 'pe',
+            'Q': 'ku',
+            'R': 'erre',
+            'S': 'ese',
+            'T': 'te',
+            'U': 'u',
+            'V': 'uve',
+            'W': 'uve doble',
+            'X': 'equis',
+            'Y': 'i griega',
+            'Z': 'zeta'
+          };
+
+          const handleLetterClick = (letter) => {
+            if ('speechSynthesis' in window) {
+              window.speechSynthesis.cancel();
+
+              const textToSpeak = letterPronunciations[letter] || letter;
+              const utterance = new SpeechSynthesisUtterance(textToSpeak);
+              utterance.lang = 'es-ES'; // Spanish from Spain
+              utterance.rate = 0.7; // Slower rate to elongate the sound
+              utterance.pitch = 1.1;
+              utterance.volume = 1; // Set volume to maximum (0 to 1)
+              
+              window.speechSynthesis.speak(utterance);
+            } else {
+              alert('Tu navegador no soporta la síntesis de voz.');
+            }
+          };
+
+          return (
+            <div className="min-h-screen bg-gradient-to-br from-sky-100 to-indigo-200 flex flex-col items-center justify-center p-4 font-sans">
+              <header className="text-center mb-8">
+                <h1 className="text-4xl md:text-6xl font-extrabold text-indigo-700 tracking-tight">
+                  Alfabeto Interactivo
+                </h1>
+                <p className="text-lg md:text-xl text-gray-700 mt-2 max-w-2xl mx-auto">
+                  Presiona una letra para escuchar su nombre en español. ¡Una forma divertida de aprender!
+                </p>
+              </header>
+              <main className="w-full max-w-4xl px-4">
+                <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9 gap-3 md:gap-4">
+                  {spanishAlphabet.map((letter) => (
+                    <LetterBox
+                      key={letter}
+                      letter={letter}
+                      onClick={handleLetterClick}
+                    />
+                  ))}
+                </div>
+              </main>
+              <footer className="mt-10 text-center text-gray-600 text-sm">
+                <p>Creado con React, Tailwind CSS y la Web Speech API.</p>
+              </footer>
+            </div>
+          );
+        };
+
+        // --- Render the App to the DOM ---
+        const rootElement = document.getElementById('root');
+        if (rootElement) {
+          const root = ReactDOM.createRoot(rootElement);
+          root.render(
+            <React.StrictMode>
+              <App />
+            </React.StrictMode>
+          );
+        } else {
+            console.error("Could not find root element to mount to");
+        }
+    </script>
 </body>
 </html>
